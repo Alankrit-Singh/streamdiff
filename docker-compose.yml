@@ -3,8 +3,10 @@ services:
   # ── Redis (local dev instance) ───────────────────────────────────────────────
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    # Not exposed on the host — backend reaches it via the internal Docker network.
+    # If you need redis-cli access from your machine: uncomment the line below.
+    # ports:
+    #   - "6380:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
