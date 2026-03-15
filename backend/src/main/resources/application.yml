@@ -1,0 +1,35 @@
+server:
+  port: 8090
+
+spring:
+  main:
+    web-application-type: reactive
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      otlp:
+        url: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/metrics}
+        step: 10s
+
+streamdiff:
+  # Default Redis URL surfaced in the UI connection form as a placeholder
+  default-redis-url: ${REDIS_DEFAULT_URL:redis://localhost:6379}
+  health:
+    sample-interval: 5s
+  alert:
+    default-lag-threshold: 500
+    default-stuck-threshold: 5m
+  scan:
+    page-size: 200

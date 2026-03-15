@@ -1,0 +1,83 @@
+plugins {
+    id 'java'
+    id 'groovy'
+    id 'org.springframework.boot'        version '3.3.4'
+    id 'io.spring.dependency-management' version '1.1.6'
+}
+
+group   = 'com.streamdiff'
+version = '0.1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    lettuceVersion        = '6.3.2.RELEASE'
+    spockVersion          = '2.4-groovy-4.0'
+    groovyVersion         = '4.0.21'
+    testcontainersVersion = '1.20.1'
+    otelVersion           = '1.40.0'
+}
+
+dependencies {
+
+    // ── Spring Boot starters (versions from BOM) ──────────────────────────
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // ── Lettuce reactive Redis client (raw — no Spring Data Redis wrapper) ─
+    // Direct access to xinfoGroups, xinfoStream, xpending, StatefulRedisPubSubConnection
+    implementation "io.lettuce:lettuce-core:${lettuceVersion}"
+
+    // ── Reactor extras (replay, cache, etc.) ─────────────────────────────
+    implementation 'io.projectreactor.addons:reactor-extra'
+
+    // ── JSON ──────────────────────────────────────────────────────────────
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
+    // ── Micrometer OTLP registry for OpenTelemetry metric export ─────────
+    implementation 'io.micrometer:micrometer-registry-otlp'
+
+    // ── OpenTelemetry SDK (direct API access) ─────────────────────────────
+    implementation "io.opentelemetry:opentelemetry-api:${otelVersion}"
+    implementation "io.opentelemetry:opentelemetry-sdk:${otelVersion}"
+
+    // ── Test ──────────────────────────────────────────────────────────────
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'io.projectreactor:reactor-test'
+
+    // Spock 2.4 for Groovy 4 — runs on JUnit Platform
+    testImplementation "org.spockframework:spock-core:${spockVersion}"
+    testImplementation "org.spockframework:spock-spring:${spockVersion}"
+    testImplementation "org.apache.groovy:groovy:${groovyVersion}"
+    testImplementation "org.apache.groovy:groovy-json:${groovyVersion}"
+
+    // Testcontainers — integration tests against a real Redis 7 instance
+    testImplementation "org.testcontainers:testcontainers:${testcontainersVersion}"
+    testImplementation "org.testcontainers:junit-jupiter:${testcontainersVersion}"
+
+    // Mockito — used alongside Spock's built-in mocking where needed
+    testImplementation 'org.mockito:mockito-core'
+}
+
+sourceSets {
+    test {
+        groovy {
+            srcDirs = ['src/test/groovy']
+        }
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    jvmArgs '-ea'
+}
